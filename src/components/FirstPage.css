@@ -473,3 +473,61 @@ body {
 .more-card strong {
   font-size: 19px;
 }
+
+
+.search-sheet input.place-search-input {
+  width: 100%;
+  padding: 15px;
+  margin-bottom: 20px;
+  border-radius: 15px;
+  border: 1px solid rgba(82, 230, 165, 0.2);
+  background: var(--glass);
+  color: white;
+  outline: none;
+  font-size: 15px;
+}
+
+.place-search-input::placeholder {
+  color: #a8c0b6;
+}
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.place-result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 17px;
+  border: 1px solid rgba(82, 230, 165, 0.12);
+  border-radius: 15px;
+  background: var(--glass);
+  color: white;
+  text-align: left;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background 0.2s ease;
+}
+
+.place-result:hover {
+  background: rgba(82, 230, 165, 0.12);
+}
+
+.place-result.selected {
+  border-color: var(--green);
+}
+
+.selected-mark {
+  margin-left: auto;
+  color: var(--green);
+}
+
+.no-results {
+  color: #a8c0b6;
+  text-align: center;
+  padding: 25px 0;
+}

@@ -1,8 +1,34 @@
+
 import { useEffect, useState } from "react";
 import "./FirstPage.css";
 
-const API =
-  "https://api.open-meteo.com/v1/forecast?latitude=35.78168&longitude=43.7765&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,surface_pressure&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7";
+const places = [
+  {
+    name: "Chaxamira",
+    latitude: 35.78168,
+    longitude: 43.7765,
+  },
+  {
+    name: "Gamesh Tapa",
+    latitude: 36.08619,
+    longitude: 43.54333,
+  },
+  {
+    name: "Lheban",
+    latitude: 35.78168,
+    longitude: 43.7765,
+  },
+  {
+    name: "Demakar",
+    latitude: 35.78168,
+    longitude: 43.7765,
+  },
+];
+
+function getAPI(place) {
+  return `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,surface_pressure&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7`;
+}
+
 function getWeather(code, isDay = 1) {
   if (code === 0) return { text: "Clear Sky", icon: isDay ? "☀️" : "🌙" };
   if (code <= 2) return { text: "Partly Cloudy", icon: "🌤️" };
@@ -20,12 +46,21 @@ function FirstPage() {
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [showMore, setShowMore] = useState(false);
+
+  const [selectedPlace, setSelectedPlace] = useState(places[0]);
+
+  // null = closed, "search" = search panel, "more" = details panel
+  const [activeSheet, setActiveSheet] = useState(null);
+
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     async function fetchWeather() {
       try {
-        const response = await fetch(API);
+        setLoading(true);
+        setError(false);
+
+        const response = await fetch(getAPI(selectedPlace));
 
         if (!response.ok) {
           throw new Error("Failed to fetch weather");
@@ -42,7 +77,7 @@ function FirstPage() {
     }
 
     fetchWeather();
-  }, []);
+  }, [selectedPlace]);
 
   if (loading) {
     return <div className="loading">Loading weather...</div>;
@@ -61,9 +96,7 @@ function FirstPage() {
     current.is_day
   );
 
-  // Get the next five hours
-  const currentHour = new Date(current.time).getHours();
-
+  // Next five hours
   const nextHours = hourly.time
     .map((time, index) => ({
       time,
@@ -73,13 +106,24 @@ function FirstPage() {
     .filter((hour) => new Date(hour.time) >= new Date(current.time))
     .slice(1, 6);
 
-  // Get the next seven days
+  // Next seven days
   const nextDays = daily.time.map((date, index) => ({
     date,
     code: daily.weather_code[index],
     max: daily.temperature_2m_max[index],
     min: daily.temperature_2m_min[index],
   }));
+
+  // Search results
+  const filteredPlaces = places.filter((place) =>
+    place.name.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  function selectPlace(place) {
+    setSelectedPlace(place);
+    setActiveSheet(null);
+    setSearchQuery("");
+  }
 
   return (
     <main className="weather-app">
@@ -88,7 +132,7 @@ function FirstPage() {
       <header className="weather-header">
         <div className="location">
           <span>📍</span>
-          <span>Chaxamira</span>
+          <span>{selectedPlace.name}</span>
           <span className="dropdown">⌄</span>
         </div>
 
@@ -97,7 +141,6 @@ function FirstPage() {
 
       {/* Current weather */}
       <section className="current-weather">
-
         <div className="weather-main">
           <div className="main-icon">
             {currentWeather.icon}
@@ -120,12 +163,10 @@ function FirstPage() {
           {"  "}
           L: {Math.round(daily.temperature_2m_min[0])}°
         </p>
-
       </section>
 
       {/* Weather details */}
       <section className="weather-details">
-
         <div className="detail">
           <span className="detail-icon">💧</span>
           <strong>{current.relative_humidity_2m}%</strong>
@@ -143,21 +184,20 @@ function FirstPage() {
           <strong>{Math.round(current.surface_pressure)} hPa</strong>
           <span>Pressure</span>
         </div>
-
       </section>
 
       {/* Hourly forecast */}
       <section className="forecast-section">
-
         <div className="section-header">
           <h3>Next Hours</h3>
-          <button onClick={() => setShowMore(true)}>
+
+          <button onClick={() => setActiveSheet("more")}>
             See more →
           </button>
         </div>
 
         <div className="hourly-forecast">
-          {nextHours.map((hour, index) => {
+          {nextHours.map((hour) => {
             const info = getWeather(hour.code);
 
             return (
@@ -170,19 +210,15 @@ function FirstPage() {
 
                 <span className="hour-icon">{info.icon}</span>
 
-                <strong>
-                  {Math.round(hour.temperature)}°
-                </strong>
+                <strong>{Math.round(hour.temperature)}°</strong>
               </div>
             );
           })}
         </div>
-
       </section>
 
       {/* Seven-day forecast */}
       <section className="forecast-section weekly-section">
-
         <div className="section-header">
           <h3>7 Days Forecast</h3>
         </div>
@@ -211,95 +247,150 @@ function FirstPage() {
             );
           })}
         </div>
+      </section>
 
+      {/* Rising panel */}
+      <section
+        className={`more-sheet ${activeSheet ? "open" : ""} ${
+          activeSheet === "search" ? "search-sheet" : ""
+        }`}
+      >
+        {activeSheet === "search" ? (
+          <>
+            <div className="sheet-header">
+              <h3>Search Places</h3>
+
+              <button onClick={() => setActiveSheet(null)}>
+                ✕
+              </button>
+            </div>
+
+            <input
+              type="text"
+              className="place-search-input"
+              placeholder="Search for a place..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              autoFocus
+            />
+
+            <div className="search-results">
+              {filteredPlaces.length > 0 ? (
+                filteredPlaces.map((place) => (
+                  <button
+                    className={`place-result ${
+                      selectedPlace.name === place.name ? "selected" : ""
+                    }`}
+                    key={place.name}
+                    onClick={() => selectPlace(place)}
+                  >
+                    <span>📍</span>
+
+                    <span>{place.name}</span>
+
+                    {selectedPlace.name === place.name && (
+                      <span className="selected-mark">✓</span>
+                    )}
+                  </button>
+                ))
+              ) : (
+                <p className="no-results">
+                  No places found.
+                </p>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="sheet-header">
+              <h3>Weather Details</h3>
+
+              <button onClick={() => setActiveSheet(null)}>
+                ✕
+              </button>
+            </div>
+
+            <div className="more-details">
+              <div className="more-card">
+                <span>🌡️</span>
+                <p>Feels Like</p>
+                <strong>
+                  {Math.round(current.apparent_temperature)}°C
+                </strong>
+              </div>
+
+              <div className="more-card">
+                <span>☀️</span>
+                <p>UV Index</p>
+                <strong>{daily.uv_index_max[0]}</strong>
+              </div>
+
+              <div className="more-card">
+                <span>🌧️</span>
+                <p>Precipitation</p>
+                <strong>{current.precipitation} mm</strong>
+              </div>
+
+              <div className="more-card">
+                <span>🌅</span>
+                <p>Sunrise</p>
+                <strong>
+                  {new Date(daily.sunrise[0]).toLocaleTimeString("en-US", {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
+                </strong>
+              </div>
+
+              <div className="more-card">
+                <span>🌇</span>
+                <p>Sunset</p>
+                <strong>
+                  {new Date(daily.sunset[0]).toLocaleTimeString("en-US", {
+                    hour: "numeric",
+                    minute: "2-digit",
+                  })}
+                </strong>
+              </div>
+
+              <div className="more-card">
+                <span>💨</span>
+                <p>Wind Speed</p>
+                <strong>{current.wind_speed_10m} km/h</strong>
+              </div>
+            </div>
+          </>
+        )}
       </section>
 
       {/* Bottom navigation */}
-
-      {/* More Weather Details */}
-      <section className={`more-sheet ${showMore ? "open" : ""}`}>
-
-        <div className="sheet-header">
-          <h3>Weather Details</h3>
-
-          <button onClick={() => setShowMore(false)}>
-            ✕
-          </button>
-        </div>
-
-        <div className="more-details">
-
-          <div className="more-card">
-            <span>🌡️</span>
-            <p>Feels Like</p>
-            <strong>{Math.round(current.apparent_temperature)}°C</strong>
-          </div>
-
-          <div className="more-card">
-            <span>☀️</span>
-            <p>UV Index</p>
-            <strong>{daily.uv_index_max[0]}</strong>
-          </div>
-
-          <div className="more-card">
-            <span>🌧️</span>
-            <p>Precipitation</p>
-            <strong>{current.precipitation} mm</strong>
-          </div>
-
-          <div className="more-card">
-            <span>🌅</span>
-            <p>Sunrise</p>
-            <strong>
-              {new Date(daily.sunrise[0]).toLocaleTimeString("en-US", {
-                hour: "numeric",
-                minute: "2-digit"
-              })}
-            </strong>
-          </div>
-
-          <div className="more-card">
-            <span>🌇</span>
-            <p>Sunset</p>
-            <strong>
-              {new Date(daily.sunset[0]).toLocaleTimeString("en-US", {
-                hour: "numeric",
-                minute: "2-digit"
-              })}
-            </strong>
-          </div>
-
-          <div className="more-card">
-            <span>💨</span>
-            <p>Wind Speed</p>
-            <strong>{current.wind_speed_10m} km/h</strong>
-          </div>
-
-        </div>
-
-      </section>
       <nav className="bottom-nav">
-
-        <button className="nav-item active">
+        <button
+          className="nav-item active"
+          onClick={() => setActiveSheet(null)}
+        >
           <span>⌂</span>
           <small>Home</small>
         </button>
 
-        <button className="nav-item">
+        <button
+          className={`nav-item ${activeSheet === "search" ? "active" : ""}`}
+          onClick={() => {
+            setSearchQuery("");
+            setActiveSheet("search");
+          }}
+        >
           <span>⌕</span>
           <small>Search</small>
         </button>
 
-        <button className="nav-item">
-          <span>♡</span>
-          <small>Favorites</small>
-        </button>
-
-        <button className="nav-item">
+        <button
+          className={`nav-item ${activeSheet === "more" ? "active" : ""}`}
+          onClick={() => setActiveSheet("more")}
+        >
           <span>▥</span>
           <small>More</small>
         </button>
-
       </nav>
 
     </main>
