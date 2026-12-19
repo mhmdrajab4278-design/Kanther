@@ -54,7 +54,7 @@ body {
   background: rgba(0, 35, 26, 0.85);
   backdrop-filter: blur(15px);
 
-  border-radius: 0 0 25px 25px ;
+  border-radius: 0 0 20px 20px;
   margin: 0;
 
   z-index: 100;
@@ -389,4 +389,87 @@ body {
   .detail strong {
     font-size: 13px;
   }
+}
+
+/* Expandable Weather Sheet */
+
+.more-sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translate(-50%, 100%);
+
+  width: 100%;
+  max-width: 450px;
+  height: 75vh;
+  height: 75dvh;
+
+  padding: 25px 20px 100px;
+
+  background: rgba(0, 35, 26, 0.97);
+  backdrop-filter: blur(25px);
+
+  border-radius: 30px 30px 0 0;
+
+  z-index: 99;
+  overflow-y: auto;
+
+  transition: transform 0.45s ease;
+}
+
+.more-sheet.open {
+  transform: translate(-50%, 0);
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.sheet-header h3 {
+  font-size: 21px;
+}
+
+.sheet-header button {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: white;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.more-details {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.more-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  padding: 20px;
+  border-radius: 20px;
+
+  background: var(--glass);
+  border: 1px solid rgba(82, 230, 165, 0.12);
+}
+
+.more-card span {
+  font-size: 25px;
+}
+
+.more-card p {
+  color: #a8c0b6;
+  font-size: 13px;
+}
+
+.more-card strong {
+  font-size: 19px;
 }

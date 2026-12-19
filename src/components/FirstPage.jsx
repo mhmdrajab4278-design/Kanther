@@ -20,6 +20,7 @@ function FirstPage() {
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [showMore, setShowMore] = useState(false);
 
   useEffect(() => {
     async function fetchWeather() {
@@ -150,7 +151,9 @@ function FirstPage() {
 
         <div className="section-header">
           <h3>Next Hours</h3>
-          <button>See more →</button>
+          <button onClick={() => setShowMore(true)}>
+            See more →
+          </button>
         </div>
 
         <div className="hourly-forecast">
@@ -212,6 +215,69 @@ function FirstPage() {
       </section>
 
       {/* Bottom navigation */}
+
+      {/* More Weather Details */}
+      <section className={`more-sheet ${showMore ? "open" : ""}`}>
+
+        <div className="sheet-header">
+          <h3>Weather Details</h3>
+
+          <button onClick={() => setShowMore(false)}>
+            ✕
+          </button>
+        </div>
+
+        <div className="more-details">
+
+          <div className="more-card">
+            <span>🌡️</span>
+            <p>Feels Like</p>
+            <strong>{Math.round(current.apparent_temperature)}°C</strong>
+          </div>
+
+          <div className="more-card">
+            <span>☀️</span>
+            <p>UV Index</p>
+            <strong>{daily.uv_index_max[0]}</strong>
+          </div>
+
+          <div className="more-card">
+            <span>🌧️</span>
+            <p>Precipitation</p>
+            <strong>{current.precipitation} mm</strong>
+          </div>
+
+          <div className="more-card">
+            <span>🌅</span>
+            <p>Sunrise</p>
+            <strong>
+              {new Date(daily.sunrise[0]).toLocaleTimeString("en-US", {
+                hour: "numeric",
+                minute: "2-digit"
+              })}
+            </strong>
+          </div>
+
+          <div className="more-card">
+            <span>🌇</span>
+            <p>Sunset</p>
+            <strong>
+              {new Date(daily.sunset[0]).toLocaleTimeString("en-US", {
+                hour: "numeric",
+                minute: "2-digit"
+              })}
+            </strong>
+          </div>
+
+          <div className="more-card">
+            <span>💨</span>
+            <p>Wind Speed</p>
+            <strong>{current.wind_speed_10m} km/h</strong>
+          </div>
+
+        </div>
+
+      </section>
       <nav className="bottom-nav">
 
         <button className="nav-item active">
