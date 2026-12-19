@@ -1,0 +1,20 @@
+
+:root {
+  --bg-primary: #101C19;
+  --bg-secondary: #1B2B24;
+
+  --card-bg: #24382E;
+
+  --accent: #2E8B57;
+  --accent-light: #6FCF97;
+
+  --text-primary: #F1F8F3;
+  --text-secondary: #A9C4B3;
+
+  --border: #344A3D;
+
+  --hover-bg: #304638;
+  --shadow: 0 4px 15px rgba(0,0,0,.25);
+}
+
+
