@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "./FirstPage.css";
 
@@ -49,7 +48,7 @@ function FirstPage() {
 
   const [selectedPlace, setSelectedPlace] = useState(places[0]);
 
-  // null = closed, "search" = search panel, "more" = details panel
+  // null = closed, search = search panel, more = details panel
   const [activeSheet, setActiveSheet] = useState(null);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -96,7 +95,7 @@ function FirstPage() {
     current.is_day
   );
 
-  // Next five hours
+  // Get all 24 upcoming hours
   const nextHours = hourly.time
     .map((time, index) => ({
       time,
@@ -104,7 +103,7 @@ function FirstPage() {
       code: hourly.weather_code[index],
     }))
     .filter((hour) => new Date(hour.time) >= new Date(current.time))
-    .slice(1, 6);
+    .slice(1, 25);
 
   // Next seven days
   const nextDays = daily.time.map((date, index) => ({
@@ -185,14 +184,10 @@ function FirstPage() {
         </div>
       </section>
 
-      {/* Hourly forecast */}
+      {/* Next 24 hours */}
       <section className="forecast-section">
         <div className="section-header">
           <h3>Next Hours</h3>
-
-          <button onClick={() => setActiveSheet("more")}>
-            See more →
-          </button>
         </div>
 
         <div className="hourly-forecast">
@@ -284,7 +279,6 @@ function FirstPage() {
                     onClick={() => selectPlace(place)}
                   >
                     <span>📍</span>
-
                     <span>{place.name}</span>
 
                     {selectedPlace.name === place.name && (
