@@ -133,7 +133,6 @@ function FirstPage() {
         <div className="location">
           <span>📍</span>
           <span>{selectedPlace.name}</span>
-          <span className="dropdown">⌄</span>
         </div>
 
         <button className="settings">⚙</button>

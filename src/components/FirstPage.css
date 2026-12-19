@@ -243,13 +243,19 @@ body {
 
 .hourly-forecast {
   display: flex;
-  justify-content: space-around;
+  justify-content: flex-start;
   gap: 5px;
 
   padding: 15px 5px;
 
   background: rgba(5, 43, 33, 0.7);
   border-radius: 20px;
+
+  /* Scroll sideways to see all 24 hours */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(82, 230, 165, 0.4) transparent;
 }
 
 .hour-item {
@@ -257,6 +263,9 @@ body {
   flex-direction: column;
   align-items: center;
   gap: 10px;
+
+  /* Keep each hour's size: about 5.5 show at once, scroll for the rest */
+  flex: 0 0 17%;
 }
 
 .hour-item > span:first-child {
@@ -269,6 +278,16 @@ body {
 
 .hour-item strong {
   font-size: 17px;
+}
+
+/* Expanded 24-hour forecast */
+
+.hourly-forecast.expanded {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-items: center;
+  gap: 22px 5px;
+  padding: 20px 10px;
 }
 
 /* Weekly */
@@ -389,6 +408,10 @@ body {
   .detail strong {
     font-size: 13px;
   }
+
+  .hourly-forecast.expanded {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Expandable Weather Sheet */
@@ -474,6 +497,7 @@ body {
   font-size: 19px;
 }
 
+/* Search sheet */
 
 .search-sheet input.place-search-input {
   width: 100%;
@@ -530,4 +554,18 @@ body {
   color: #a8c0b6;
   text-align: center;
   padding: 25px 0;
+}
+
+
+.hourly-forecast.expanded {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 10px;
+  overflow: visible;
+}
+
+@media (max-width: 380px) {
+  .hourly-forecast.expanded {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
