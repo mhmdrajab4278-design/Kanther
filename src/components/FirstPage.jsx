@@ -24,6 +24,22 @@ const places = [
   },
 ];
 
+// Key used to remember the last selected place
+const STORAGE_KEY = "weather-last-place";
+
+// Read the saved place name and find it in the list.
+// Falls back to the first place if nothing is saved,
+// the saved name no longer exists, or storage is unavailable.
+function getSavedPlace() {
+  try {
+    const savedName = localStorage.getItem(STORAGE_KEY);
+    const found = places.find((place) => place.name === savedName);
+    return found || places[0];
+  } catch {
+    return places[0];
+  }
+}
+
 function getAPI(place) {
   return `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,surface_pressure&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7`;
 }
@@ -46,7 +62,8 @@ function FirstPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  const [selectedPlace, setSelectedPlace] = useState(places[0]);
+  // Start with the last saved place (runs once on first render)
+  const [selectedPlace, setSelectedPlace] = useState(getSavedPlace);
 
   // null = closed, search = search panel, more = details panel
   const [activeSheet, setActiveSheet] = useState(null);
@@ -122,6 +139,13 @@ function FirstPage() {
     setSelectedPlace(place);
     setActiveSheet(null);
     setSearchQuery("");
+
+    // Remember this place for the next visit
+    try {
+      localStorage.setItem(STORAGE_KEY, place.name);
+    } catch {
+      // Storage can be unavailable (e.g. private mode); ignore
+    }
   }
 
   return (
