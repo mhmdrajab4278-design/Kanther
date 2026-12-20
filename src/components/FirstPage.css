@@ -908,3 +908,39 @@ body:has(.weather-app[data-theme="sunset"]) {
 body:has(.weather-app[data-theme="violet"]) {
   background: #12071f;
 }
+
+/* Logo + place name
+   This REPLACES the earlier place-name.css block:
+   delete the old block from the bottom of FirstPage.css,
+   then paste this one at the very bottom. */
+
+/* KTH logo in the header */
+.logo {
+  display: flex;
+  align-items: center;
+}
+
+.logo-mark {
+  padding: 6px 11px;
+  border-radius: 11px;
+  background: var(--green);
+  color: #00251c;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 2px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+/* Place name above the big icon */
+.place-name {
+  font-size: 30px;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+/* Pulls the weather up a little so the icon stays where it was
+   (the mountains are fixed in place behind it) */
+.current-weather {
+  margin-top: 10px;
+}

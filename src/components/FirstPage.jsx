@@ -274,9 +274,8 @@ function FirstPage() {
 
       {/* Header */}
       <header className="weather-header">
-        <div className="location">
-          <span>📍</span>
-          <span>{selectedPlace.name}</span>
+        <div className="logo">
+          <span className="logo-mark">KTH</span>
         </div>
 
         <button
@@ -290,6 +289,8 @@ function FirstPage() {
 
       {/* Current weather */}
       <section className="current-weather">
+        <p className="place-name">{selectedPlace.name}</p>
+
         <div className="weather-main">
           <div className="main-icon">
             {currentWeather.icon}
