@@ -1,26 +1,38 @@
 import { useEffect, useRef, useState } from "react";
 import "./FirstPage.css";
 
+// Each place has its own background picture (files live in the public folder).
 const places = [
   {
     name: "Chaxamira",
     latitude: 35.78168,
     longitude: 43.7765,
+    image: "/Chaxamira.jpg",
   },
   {
     name: "Gamesh Tapa",
     latitude: 36.08619,
     longitude: 43.54333,
+    image: "/Chaxamira.jpg",
   },
   {
     name: "Lheban",
     latitude: 35.78168,
     longitude: 43.7765,
+    image: "/Chaxamira.jpg",
   },
   {
     name: "Demakar",
     latitude: 35.78168,
     longitude: 43.7765,
+    image: "/Chaxamira.jpg",
+  },
+  {
+    // Same location as Chaxamira, but with its own background
+    name: "Dibaga",
+    latitude: 35.78168,
+    longitude: 43.7765,
+    image: "/Dibaga.jpg",
   },
 ];
 
@@ -270,7 +282,11 @@ function FirstPage() {
   }
 
   return (
-    <main className="weather-app" data-theme={settings.theme}>
+    <main
+      className="weather-app"
+      data-theme={settings.theme}
+      style={{ "--place-bg": `url("${selectedPlace.image}")` }}
+    >
 
       {/* Header */}
       <header className="weather-header">

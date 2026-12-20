@@ -19,13 +19,15 @@ body {
   padding: 90px 20px 110px;
   overflow: hidden;
 
+  /* --place-bg is set from FirstPage.jsx for the selected place.
+     If it is missing, Chaxamira's picture is used. */
   background-image:
     linear-gradient(
       to bottom,
       rgba(0, 25, 18, 0.25),
       rgba(0, 25, 18, 0.75)
     ),
-    url("/Chaxamira.jpg");
+    var(--place-bg, url("/Chaxamira.jpg"));
 
   background-size: cover;
   background-position: center;
@@ -576,7 +578,6 @@ body {
 .day-icon  { width: 36px; height: 36px; }
 
 /* Subtle hover animations
-   Paste at the very bottom of FirstPage.css.
    Hover effects only run on devices that can hover (not touch),
    and transitions are skipped if the user prefers reduced motion. */
 
@@ -643,76 +644,7 @@ body {
   }
 }
 
-/* Subtle hover animations
-   Paste at the very bottom of FirstPage.css.
-   Hover effects only run on devices that can hover (not touch),
-   and transitions are skipped if the user prefers reduced motion. */
-
-@media (prefers-reduced-motion: no-preference) {
-  .hour-item,
-  .more-card,
-  .nav-item,
-  .day-item,
-  .settings,
-  .sheet-header button,
-  .section-header button {
-    transition:
-      transform 0.2s ease,
-      background 0.2s ease,
-      opacity 0.2s ease;
-  }
-
-  .place-result {
-    transition:
-      background 0.2s ease,
-      transform 0.2s ease;
-  }
-}
-
-@media (hover: hover) {
-  /* Hours lift slightly */
-  .hour-item:hover {
-    transform: translateY(-3px);
-  }
-
-  /* Days nudge to the right */
-  .day-item:hover {
-    transform: translateX(4px);
-  }
-
-  /* Detail cards in the "More" sheet lift slightly */
-  .more-card:hover {
-    transform: translateY(-3px);
-  }
-
-  /* Search results nudge to the right (background hover already exists) */
-  .place-result:hover {
-    transform: translateX(3px);
-  }
-
-  /* Bottom nav icons lift slightly */
-  .nav-item:hover {
-    transform: translateY(-2px);
-  }
-
-  /* Settings gear turns a little */
-  .settings:hover {
-    transform: rotate(45deg);
-  }
-
-  /* Close button gets a bit brighter */
-  .sheet-header button:hover {
-    background: rgba(255, 255, 255, 0.2);
-  }
-
-  /* Small text buttons fade a bit */
-  .section-header button:hover {
-    opacity: 0.7;
-  }
-}
-
-/* Settings sheet + themes
-   Paste at the very bottom of FirstPage.css (after the hover block). */
+/* Settings sheet + themes */
 
 /* ---------- Settings sheet (rises to 80% of the screen) ---------- */
 
@@ -813,7 +745,7 @@ body {
       var(--tint-top, rgba(0, 25, 18, 0.25)),
       var(--tint-bottom, rgba(0, 25, 18, 0.75))
     ),
-    url("/Chaxamira.jpg");
+    var(--place-bg, url("/Chaxamira.jpg"));
 }
 
 .weather-header {
@@ -909,10 +841,7 @@ body:has(.weather-app[data-theme="violet"]) {
   background: #12071f;
 }
 
-/* Logo + place name
-   This REPLACES the earlier place-name.css block:
-   delete the old block from the bottom of FirstPage.css,
-   then paste this one at the very bottom. */
+/* Logo + place name */
 
 /* KTH logo in the header */
 .logo {
