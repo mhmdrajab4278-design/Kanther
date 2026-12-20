@@ -1,0 +1,312 @@
+/* Weather-based backgrounds
+   FirstPage.jsx sets data-weather on <main className="weather-app">:
+   sunny | cloudy | fog | rain | snow | storm | night
+   and puts a <div className="weather-scene"> inside it.
+   Layers (back to front):
+   1. gradient sky   (background-image on .weather-app)
+   2. ::before       light dark layer for readable text
+   3. .weather-scene sun, moon, stars, clouds, hills
+   4. ::after        falling rain / snow
+   5. the page content (z-index: 2) */
+
+/* ---------- 1. Sky gradient + colors for clouds and hills ---------- */
+
+.weather-app[data-weather="sunny"] {
+  background-image: linear-gradient(180deg, #2f8cf0, #8fd3f4);
+  --cloud: #ffffff;
+  --hill-a: #3f9a5a;
+  --hill-b: #2c7a46;
+}
+
+.weather-app[data-weather="cloudy"] {
+  background-image: linear-gradient(180deg, #6f7f8d, #b4c0c9);
+  --cloud: #e4e9ee;
+  --hill-a: #5d7a6a;
+  --hill-b: #46604f;
+}
+
+.weather-app[data-weather="fog"] {
+  background-image: linear-gradient(180deg, #7c878d, #b9c0c4);
+  --cloud: #dfe4e7;
+  --hill-a: #8a9a97;
+  --hill-b: #738481;
+}
+
+.weather-app[data-weather="rain"] {
+  background-image: linear-gradient(180deg, #2f3e50, #5d7187);
+  --cloud: #56677a;
+  --hill-a: #34524a;
+  --hill-b: #263f39;
+}
+
+.weather-app[data-weather="snow"] {
+  background-image: linear-gradient(180deg, #7f95ac, #d5e0ea);
+  --cloud: #eef3f8;
+  --hill-a: #f4f8fb;
+  --hill-b: #dbe6ef;
+}
+
+.weather-app[data-weather="storm"] {
+  background-image: linear-gradient(180deg, #171b26, #3f4360);
+  --cloud: #2c3042;
+  --hill-a: #1f2c2a;
+  --hill-b: #151f1e;
+}
+
+.weather-app[data-weather="night"] {
+  background-image: linear-gradient(180deg, #080d22, #25346a);
+  --cloud: #4a5a8a;
+  --hill-a: #16233f;
+  --hill-b: #0d172c;
+}
+
+/* ---------- 2. Light darkening so white text stays readable ---------- */
+
+.weather-app::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---------- 3. The scene ---------- */
+
+.weather-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Sun */
+
+.weather-scene .sun {
+  position: absolute;
+  top: 105px;
+  right: 28px;
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe0 0 40%, #ffd95e 70%);
+  box-shadow: 0 0 70px 28px rgba(255, 214, 90, 0.5);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+/* Moon (a crescent) */
+
+.weather-scene .moon {
+  position: absolute;
+  top: 115px;
+  right: 40px;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  box-shadow: inset -16px -6px 0 0 #f4f1de;
+  filter: drop-shadow(0 0 12px rgba(244, 241, 222, 0.55));
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+/* Stars */
+
+.weather-scene .stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60%;
+  background-image:
+    radial-gradient(circle, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 0 1px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 1.5px, transparent 2px);
+  background-size: 130px 130px, 90px 90px, 170px 170px;
+  background-position: 10px 20px, 55px 70px, 90px 10px;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+/* Clouds */
+
+.weather-scene .cloud {
+  position: absolute;
+  width: 150px;
+  height: 46px;
+  border-radius: 46px;
+  background: var(--cloud, #fff);
+  opacity: 0;
+  transition: opacity 0.8s ease, background 0.8s ease;
+}
+
+.weather-scene .cloud::before,
+.weather-scene .cloud::after {
+  content: "";
+  position: absolute;
+  background: inherit;
+  border-radius: 50%;
+}
+
+.weather-scene .cloud::before {
+  width: 70px;
+  height: 70px;
+  top: -34px;
+  left: 22px;
+}
+
+.weather-scene .cloud::after {
+  width: 54px;
+  height: 54px;
+  top: -24px;
+  right: 24px;
+}
+
+.weather-scene .c1 { top: 150px; left: -30px; }
+.weather-scene .c2 { top: 270px; right: -40px; width: 190px; }
+.weather-scene .c3 { top: 390px; left: 40px; width: 120px; }
+
+/* Hills along the bottom */
+
+.weather-scene .hills {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 36%;
+}
+
+.weather-scene .hills::before,
+.weather-scene .hills::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  transition: background 0.8s ease;
+}
+
+.weather-scene .hills::before {
+  bottom: -30%;
+  left: -35%;
+  width: 120%;
+  height: 100%;
+  background: var(--hill-a);
+}
+
+.weather-scene .hills::after {
+  bottom: -35%;
+  right: -40%;
+  width: 125%;
+  height: 80%;
+  background: var(--hill-b);
+}
+
+/* ---------- What is visible in each weather ---------- */
+
+/* Sunny: sun and a few light clouds */
+.weather-app[data-weather="sunny"] .sun { opacity: 1; }
+.weather-app[data-weather="sunny"] .c1 { opacity: 0.8; }
+.weather-app[data-weather="sunny"] .c3 { opacity: 0.55; }
+
+/* Cloudy: three clouds, no sun */
+.weather-app[data-weather="cloudy"] .cloud { opacity: 0.9; }
+
+/* Fog: big soft blurry clouds */
+.weather-app[data-weather="fog"] .cloud {
+  opacity: 0.6;
+  filter: blur(9px);
+  transform: scale(1.5);
+}
+
+/* Rain and storm: dark heavy clouds */
+.weather-app[data-weather="rain"] .cloud,
+.weather-app[data-weather="storm"] .cloud {
+  opacity: 0.95;
+}
+
+/* Snow: soft white clouds */
+.weather-app[data-weather="snow"] .cloud { opacity: 0.9; }
+
+/* Night: moon, stars and one faint cloud */
+.weather-app[data-weather="night"] .moon,
+.weather-app[data-weather="night"] .stars {
+  opacity: 1;
+}
+.weather-app[data-weather="night"] .c2 { opacity: 0.3; }
+
+/* ---------- Movement ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .weather-scene .cloud:not(.fog-cloud) {
+    animation: cloud-drift 26s ease-in-out infinite alternate;
+  }
+
+  .weather-scene .c2 { animation-duration: 34s; animation-direction: alternate-reverse; }
+  .weather-scene .c3 { animation-duration: 30s; }
+
+  .weather-scene .stars {
+    animation: star-twinkle 5s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes cloud-drift {
+  from { translate: 0 0; }
+  to   { translate: 55px 0; }
+}
+
+@keyframes star-twinkle {
+  from { filter: brightness(0.7); }
+  to   { filter: brightness(1.2); }
+}
+
+/* ---------- 4. Falling rain and snow ---------- */
+
+.weather-app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.weather-app[data-weather="rain"]::after,
+.weather-app[data-weather="storm"]::after {
+  opacity: 0.7;
+  background-image: linear-gradient(
+    100deg,
+    transparent 45%,
+    rgba(190, 215, 255, 0.45) 50%,
+    transparent 55%
+  );
+  background-size: 26px 70px;
+  animation: weather-rain 0.7s linear infinite;
+}
+
+@keyframes weather-rain {
+  to { background-position: -10px 70px; }
+}
+
+.weather-app[data-weather="snow"]::after {
+  opacity: 0.8;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 2px, transparent 3px),
+    radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 1.5px, transparent 2.5px);
+  background-size: 60px 60px, 90px 90px;
+  background-position: 0 0, 30px 40px;
+  animation: weather-snow 8s linear infinite;
+}
+
+@keyframes weather-snow {
+  to { background-position: 60px 60px, 120px 130px; }
+}
+
+/* People who prefer less motion get a still scene */
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-app::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}

@@ -19,16 +19,9 @@ body {
   padding: 90px 20px 110px;
   overflow: hidden;
 
-  /* --place-bg is set from FirstPage.jsx for the selected place.
-     If it is missing, Chaxamira's picture is used. */
-  background-image:
-    linear-gradient(
-      to bottom,
-      rgba(0, 25, 18, 0.25),
-      rgba(0, 25, 18, 0.75)
-    ),
-    var(--place-bg, url("/Chaxamira.jpg"));
-
+  /* The real background comes from the weather (see WeatherBackgrounds.css).
+     This color is only a fallback. */
+  background-color: #001a14;
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -738,16 +731,6 @@ body {
    Existing colors become variables with the current look as the fallback,
    so the default "Forest" theme looks exactly as before. */
 
-.weather-app {
-  background-image:
-    linear-gradient(
-      to bottom,
-      var(--tint-top, rgba(0, 25, 18, 0.25)),
-      var(--tint-bottom, rgba(0, 25, 18, 0.75))
-    ),
-    var(--place-bg, url("/Chaxamira.jpg"));
-}
-
 .weather-header {
   background: var(--header-bg, rgba(0, 35, 26, 0.85));
 }
@@ -789,8 +772,6 @@ body {
   --nav-bg: rgba(2, 32, 54, 0.92);
   --sheet-bg: rgba(0, 28, 48, 0.97);
   --hourly-bg: rgba(6, 38, 64, 0.7);
-  --tint-top: rgba(0, 18, 32, 0.25);
-  --tint-bottom: rgba(0, 18, 32, 0.75);
   --mtn-back-a: #14507a;
   --mtn-back-b: #07304d;
   --mtn-front-a: #073553;
@@ -804,8 +785,6 @@ body {
   --nav-bg: rgba(54, 24, 8, 0.92);
   --sheet-bg: rgba(48, 20, 6, 0.97);
   --hourly-bg: rgba(64, 28, 10, 0.7);
-  --tint-top: rgba(32, 12, 0, 0.25);
-  --tint-bottom: rgba(32, 12, 0, 0.75);
   --mtn-back-a: #7a3c14;
   --mtn-back-b: #4d230a;
   --mtn-front-a: #53280b;
@@ -819,8 +798,6 @@ body {
   --nav-bg: rgba(36, 16, 62, 0.92);
   --sheet-bg: rgba(32, 14, 56, 0.97);
   --hourly-bg: rgba(44, 20, 74, 0.7);
-  --tint-top: rgba(20, 8, 36, 0.25);
-  --tint-bottom: rgba(20, 8, 36, 0.75);
   --mtn-back-a: #55307a;
   --mtn-back-b: #33194d;
   --mtn-front-a: #3a1b58;

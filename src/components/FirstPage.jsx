@@ -1,39 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import "./FirstPage.css";
+import "./WeatherBackgrounds.css";
 
-// Each place has its own background picture (files live in the public folder).
+// The places you can pick from.
 const places = [
-  {
-    name: "Chaxamira",
-    latitude: 35.78168,
-    longitude: 43.7765,
-    image: "/Chaxamira.jpg",
-  },
-  {
-    name: "Gamesh Tapa",
-    latitude: 36.08619,
-    longitude: 43.54333,
-    image: "/Chaxamira.jpg",
-  },
-  {
-    name: "Lheban",
-    latitude: 35.78168,
-    longitude: 43.7765,
-    image: "/Chaxamira.jpg",
-  },
-  {
-    name: "Demakar",
-    latitude: 35.78168,
-    longitude: 43.7765,
-    image: "/Chaxamira.jpg",
-  },
-  {
-    // Same location as Chaxamira, but with its own background
-    name: "Dibaga",
-    latitude: 35.78168,
-    longitude: 43.7765,
-    image: "/Dibaga.jpg",
-  },
+  { name: "Chaxamira", latitude: 35.78168, longitude: 43.7765 },
+  { name: "Gamesh Tapa", latitude: 36.08619, longitude: 43.54333 },
+  { name: "Lheban", latitude: 35.78168, longitude: 43.7765 },
+  { name: "Demakar", latitude: 35.78168, longitude: 43.7765 },
+  // Same location as Chaxamira
+  { name: "Dibaga", latitude: 35.78168, longitude: 43.7765 },
 ];
 
 // Keys used to remember choices between visits
@@ -145,6 +121,21 @@ function getWeather(code, isDay = 1) {
   return { text: "Thunderstorm", icon: "⛈️" };
 }
 
+// Picks the look of the background from the current weather.
+// The matching styles are in WeatherBackgrounds.css.
+function getBackgroundType(code, isDay) {
+  // Storms, snow and rain keep their look at night too
+  if (code >= 95) return "storm";
+  if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "snow";
+  if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) return "rain";
+
+  if (!isDay) return "night";
+
+  if (code === 45 || code === 48) return "fog";
+  if (code <= 1) return "sunny";
+  return "cloudy";
+}
+
 function FirstPage() {
   const [weather, setWeather] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -221,6 +212,12 @@ function FirstPage() {
     current.is_day
   );
 
+  // Background look for the current weather (sunny, rain, night, ...)
+  const backgroundType = getBackgroundType(
+    current.weather_code,
+    current.is_day
+  );
+
   // Unit helpers (Open-Meteo gives °C, km/h, mm and hPa)
   const showTemp = (celsius) =>
     Math.round(settings.temp === "F" ? (celsius * 9) / 5 + 32 : celsius);
@@ -285,8 +282,19 @@ function FirstPage() {
     <main
       className="weather-app"
       data-theme={settings.theme}
-      style={{ "--place-bg": `url("${selectedPlace.image}")` }}
+      data-weather={backgroundType}
     >
+
+      {/* Drawn background scene (styled in WeatherBackgrounds.css) */}
+      <div className="weather-scene" aria-hidden="true">
+        <span className="sun" />
+        <span className="moon" />
+        <div className="stars" />
+        <span className="cloud c1" />
+        <span className="cloud c2" />
+        <span className="cloud c3" />
+        <div className="hills" />
+      </div>
 
       {/* Header */}
       <header className="weather-header">
