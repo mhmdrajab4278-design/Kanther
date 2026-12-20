@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./FirstPage.css";
 
 const places = [
@@ -24,8 +24,62 @@ const places = [
   },
 ];
 
-// Key used to remember the last selected place
+// Keys used to remember choices between visits
 const STORAGE_KEY = "weather-last-place";
+const SETTINGS_KEY = "weather-settings";
+
+// Themes shown in the settings sheet (colors are only for the swatch preview;
+// the real theme colors live in the CSS under [data-theme="..."])
+const themes = [
+  { id: "forest", name: "Forest", colors: ["#52e6a5", "#00251c"] },
+  { id: "ocean", name: "Ocean", colors: ["#5cc8ff", "#00203a"] },
+  { id: "sunset", name: "Sunset", colors: ["#ffa45c", "#3a1500"] },
+  { id: "violet", name: "Violet", colors: ["#c4a1ff", "#1c0a3a"] },
+];
+
+// Unit switches shown in the settings sheet
+const unitOptions = [
+  {
+    key: "temp",
+    label: "Temperature",
+    options: [
+      { value: "C", label: "°C" },
+      { value: "F", label: "°F" },
+    ],
+  },
+  {
+    key: "speed",
+    label: "Wind speed",
+    options: [
+      { value: "kmh", label: "km/h" },
+      { value: "mph", label: "mph" },
+    ],
+  },
+  {
+    key: "rain",
+    label: "Rainfall",
+    options: [
+      { value: "mm", label: "mm" },
+      { value: "in", label: "in" },
+    ],
+  },
+  {
+    key: "pressure",
+    label: "Pressure",
+    options: [
+      { value: "hPa", label: "hPa" },
+      { value: "inHg", label: "inHg" },
+    ],
+  },
+];
+
+const defaultSettings = {
+  theme: "forest",
+  temp: "C",
+  speed: "kmh",
+  rain: "mm",
+  pressure: "hPa",
+};
 
 // Read the saved place name and find it in the list.
 // Falls back to the first place if nothing is saved,
@@ -40,8 +94,30 @@ function getSavedPlace() {
   }
 }
 
+// Read saved settings, keeping only values that are still valid.
+function getSavedSettings() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+    const result = { ...defaultSettings };
+
+    if (themes.some((theme) => theme.id === saved.theme)) {
+      result.theme = saved.theme;
+    }
+
+    unitOptions.forEach((group) => {
+      if (group.options.some((option) => option.value === saved[group.key])) {
+        result[group.key] = saved[group.key];
+      }
+    });
+
+    return result;
+  } catch {
+    return defaultSettings;
+  }
+}
+
 function getAPI(place) {
-  return `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,surface_pressure&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7`;
+  return `https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,surface_pressure&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7`;
 }
 
 function getWeather(code, isDay = 1) {
@@ -65,8 +141,20 @@ function FirstPage() {
   // Start with the last saved place (runs once on first render)
   const [selectedPlace, setSelectedPlace] = useState(getSavedPlace);
 
-  // null = closed, search = search panel, more = details panel
+  // Theme + units, also remembered between visits
+  const [settings, setSettings] = useState(getSavedSettings);
+
+  // null = closed, search = search panel, more = details panel,
+  // settings = settings panel
   const [activeSheet, setActiveSheet] = useState(null);
+
+  // Remember which panel was open last, so its content stays
+  // visible while the panel slides back down
+  const lastSheetRef = useRef("more");
+  if (activeSheet) {
+    lastSheetRef.current = activeSheet;
+  }
+  const sheetType = activeSheet || lastSheetRef.current;
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -95,6 +183,15 @@ function FirstPage() {
     fetchWeather();
   }, [selectedPlace]);
 
+  // Save settings whenever they change
+  useEffect(() => {
+    try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // Storage can be unavailable (e.g. private mode); ignore
+    }
+  }, [settings]);
+
   if (loading) {
     return <div className="loading">Loading weather...</div>;
   }
@@ -112,12 +209,32 @@ function FirstPage() {
     current.is_day
   );
 
+  // Unit helpers (Open-Meteo gives °C, km/h, mm and hPa)
+  const showTemp = (celsius) =>
+    Math.round(settings.temp === "F" ? (celsius * 9) / 5 + 32 : celsius);
+
+  const showSpeed = (kmh) =>
+    settings.speed === "mph"
+      ? `${Math.round(kmh * 0.621371 * 10) / 10} mph`
+      : `${kmh} km/h`;
+
+  const showRain = (mm) =>
+    settings.rain === "in"
+      ? `${(mm / 25.4).toFixed(2)} in`
+      : `${mm} mm`;
+
+  const showPressure = (hpa) =>
+    settings.pressure === "inHg"
+      ? `${(hpa * 0.02953).toFixed(2)} inHg`
+      : `${Math.round(hpa)} hPa`;
+
   // Get all 24 upcoming hours
   const nextHours = hourly.time
     .map((time, index) => ({
       time,
       temperature: hourly.temperature_2m[index],
       code: hourly.weather_code[index],
+      isDay: hourly.is_day[index],
     }))
     .filter((hour) => new Date(hour.time) >= new Date(current.time))
     .slice(1, 25);
@@ -148,8 +265,12 @@ function FirstPage() {
     }
   }
 
+  function updateSetting(key, value) {
+    setSettings((prev) => ({ ...prev, [key]: value }));
+  }
+
   return (
-    <main className="weather-app">
+    <main className="weather-app" data-theme={settings.theme}>
 
       {/* Header */}
       <header className="weather-header">
@@ -158,7 +279,13 @@ function FirstPage() {
           <span>{selectedPlace.name}</span>
         </div>
 
-        <button className="settings">⚙</button>
+        <button
+          className="settings"
+          onClick={() => setActiveSheet("settings")}
+          aria-label="Settings"
+        >
+          ⚙
+        </button>
       </header>
 
       {/* Current weather */}
@@ -169,21 +296,21 @@ function FirstPage() {
           </div>
 
           <div className="temperature">
-            {Math.round(current.temperature_2m)}
-            <span>°C</span>
+            {showTemp(current.temperature_2m)}
+            <span>°{settings.temp}</span>
           </div>
         </div>
 
         <h2>{currentWeather.text}</h2>
 
         <p className="high-low">
-          Feels like {Math.round(current.apparent_temperature)}°
+          Feels like {showTemp(current.apparent_temperature)}°
         </p>
 
         <p className="high-low">
-          H: {Math.round(daily.temperature_2m_max[0])}°
+          H: {showTemp(daily.temperature_2m_max[0])}°
           {"  "}
-          L: {Math.round(daily.temperature_2m_min[0])}°
+          L: {showTemp(daily.temperature_2m_min[0])}°
         </p>
       </section>
 
@@ -197,13 +324,13 @@ function FirstPage() {
 
         <div className="detail">
           <span className="detail-icon">〰</span>
-          <strong>{current.wind_speed_10m} km/h</strong>
+          <strong>{showSpeed(current.wind_speed_10m)}</strong>
           <span>Wind</span>
         </div>
 
         <div className="detail">
           <span className="detail-icon">◉</span>
-          <strong>{Math.round(current.surface_pressure)} hPa</strong>
+          <strong>{showPressure(current.surface_pressure)}</strong>
           <span>Pressure</span>
         </div>
       </section>
@@ -216,7 +343,7 @@ function FirstPage() {
 
         <div className="hourly-forecast">
           {nextHours.map((hour) => {
-            const info = getWeather(hour.code);
+            const info = getWeather(hour.code, hour.isDay);
 
             return (
               <div className="hour-item" key={hour.time}>
@@ -228,7 +355,7 @@ function FirstPage() {
 
                 <span className="hour-icon">{info.icon}</span>
 
-                <strong>{Math.round(hour.temperature)}°</strong>
+                <strong>{showTemp(hour.temperature)}°</strong>
               </div>
             );
           })}
@@ -258,8 +385,8 @@ function FirstPage() {
                 <span className="day-icon">{info.icon}</span>
 
                 <div className="day-temperatures">
-                  <strong>{Math.round(day.max)}°</strong>
-                  <span>{Math.round(day.min)}°</span>
+                  <strong>{showTemp(day.max)}°</strong>
+                  <span>{showTemp(day.min)}°</span>
                 </div>
               </div>
             );
@@ -270,10 +397,10 @@ function FirstPage() {
       {/* Rising panel */}
       <section
         className={`more-sheet ${activeSheet ? "open" : ""} ${
-          activeSheet === "search" ? "search-sheet" : ""
-        }`}
+          sheetType === "search" ? "search-sheet" : ""
+        } ${sheetType === "settings" ? "settings-sheet" : ""}`}
       >
-        {activeSheet === "search" ? (
+        {sheetType === "search" ? (
           <>
             <div className="sheet-header">
               <h3>Search Places</h3>
@@ -317,6 +444,66 @@ function FirstPage() {
               )}
             </div>
           </>
+        ) : sheetType === "settings" ? (
+          <>
+            <div className="sheet-header">
+              <h3>Settings</h3>
+
+              <button onClick={() => setActiveSheet(null)}>
+                ✕
+              </button>
+            </div>
+
+            <h4 className="settings-title">Theme</h4>
+
+            <div className="theme-options">
+              {themes.map((theme) => (
+                <button
+                  key={theme.id}
+                  className={`theme-option ${
+                    settings.theme === theme.id ? "selected" : ""
+                  }`}
+                  onClick={() => updateSetting("theme", theme.id)}
+                >
+                  <span
+                    className="theme-swatch"
+                    style={{
+                      background: `linear-gradient(135deg, ${theme.colors[0]} 50%, ${theme.colors[1]} 50%)`,
+                    }}
+                  />
+                  <span>{theme.name}</span>
+
+                  {settings.theme === theme.id && (
+                    <span className="selected-mark">✓</span>
+                  )}
+                </button>
+              ))}
+            </div>
+
+            <h4 className="settings-title">Units</h4>
+
+            <div className="unit-options">
+              {unitOptions.map((group) => (
+                <div className="unit-row" key={group.key}>
+                  <span>{group.label}</span>
+
+                  <div className="segmented">
+                    {group.options.map((option) => (
+                      <button
+                        key={option.value}
+                        className={
+                          settings[group.key] === option.value ? "active" : ""
+                        }
+                        onClick={() => updateSetting(group.key, option.value)}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         ) : (
           <>
             <div className="sheet-header">
@@ -332,7 +519,7 @@ function FirstPage() {
                 <span>🌡️</span>
                 <p>Feels Like</p>
                 <strong>
-                  {Math.round(current.apparent_temperature)}°C
+                  {showTemp(current.apparent_temperature)}°{settings.temp}
                 </strong>
               </div>
 
@@ -345,7 +532,7 @@ function FirstPage() {
               <div className="more-card">
                 <span>🌧️</span>
                 <p>Precipitation</p>
-                <strong>{current.precipitation} mm</strong>
+                <strong>{showRain(current.precipitation)}</strong>
               </div>
 
               <div className="more-card">
@@ -373,7 +560,7 @@ function FirstPage() {
               <div className="more-card">
                 <span>💨</span>
                 <p>Wind Speed</p>
-                <strong>{current.wind_speed_10m} km/h</strong>
+                <strong>{showSpeed(current.wind_speed_10m)}</strong>
               </div>
             </div>
           </>

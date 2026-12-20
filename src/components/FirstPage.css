@@ -574,3 +574,337 @@ body {
 .main-icon { width: 120px; height: 120px; }
 .hour-icon { width: 36px; height: 36px; }
 .day-icon  { width: 36px; height: 36px; }
+
+/* Subtle hover animations
+   Paste at the very bottom of FirstPage.css.
+   Hover effects only run on devices that can hover (not touch),
+   and transitions are skipped if the user prefers reduced motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hour-item,
+  .more-card,
+  .nav-item,
+  .day-item,
+  .settings,
+  .sheet-header button,
+  .section-header button {
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .place-result {
+    transition:
+      background 0.2s ease,
+      transform 0.2s ease;
+  }
+}
+
+@media (hover: hover) {
+  /* Hours lift slightly */
+  .hour-item:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Days nudge to the right */
+  .day-item:hover {
+    transform: translateX(4px);
+  }
+
+  /* Detail cards in the "More" sheet lift slightly */
+  .more-card:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Search results nudge to the right (background hover already exists) */
+  .place-result:hover {
+    transform: translateX(3px);
+  }
+
+  /* Bottom nav icons lift slightly */
+  .nav-item:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Settings gear turns a little */
+  .settings:hover {
+    transform: rotate(45deg);
+  }
+
+  /* Close button gets a bit brighter */
+  .sheet-header button:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Small text buttons fade a bit */
+  .section-header button:hover {
+    opacity: 0.7;
+  }
+}
+
+/* Subtle hover animations
+   Paste at the very bottom of FirstPage.css.
+   Hover effects only run on devices that can hover (not touch),
+   and transitions are skipped if the user prefers reduced motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .hour-item,
+  .more-card,
+  .nav-item,
+  .day-item,
+  .settings,
+  .sheet-header button,
+  .section-header button {
+    transition:
+      transform 0.2s ease,
+      background 0.2s ease,
+      opacity 0.2s ease;
+  }
+
+  .place-result {
+    transition:
+      background 0.2s ease,
+      transform 0.2s ease;
+  }
+}
+
+@media (hover: hover) {
+  /* Hours lift slightly */
+  .hour-item:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Days nudge to the right */
+  .day-item:hover {
+    transform: translateX(4px);
+  }
+
+  /* Detail cards in the "More" sheet lift slightly */
+  .more-card:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Search results nudge to the right (background hover already exists) */
+  .place-result:hover {
+    transform: translateX(3px);
+  }
+
+  /* Bottom nav icons lift slightly */
+  .nav-item:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Settings gear turns a little */
+  .settings:hover {
+    transform: rotate(45deg);
+  }
+
+  /* Close button gets a bit brighter */
+  .sheet-header button:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Small text buttons fade a bit */
+  .section-header button:hover {
+    opacity: 0.7;
+  }
+}
+
+/* Settings sheet + themes
+   Paste at the very bottom of FirstPage.css (after the hover block). */
+
+/* ---------- Settings sheet (rises to 80% of the screen) ---------- */
+
+.more-sheet.settings-sheet {
+  height: 80vh;
+  height: 80dvh;
+}
+
+.settings-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: #a8c0b6;
+  margin-bottom: 12px;
+}
+
+/* Themes */
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.theme-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--glass);
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.theme-option.selected {
+  border-color: var(--green);
+}
+
+.theme-swatch {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+
+/* Units */
+
+.unit-options {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.unit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 15px;
+}
+
+.segmented {
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.segmented button {
+  min-width: 64px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #a8c0b6;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.segmented button.active {
+  background: var(--green);
+  color: #00251c;
+  font-weight: 600;
+}
+
+/* ---------- Theme hooks ----------
+   Existing colors become variables with the current look as the fallback,
+   so the default "Forest" theme looks exactly as before. */
+
+.weather-app {
+  background-image:
+    linear-gradient(
+      to bottom,
+      var(--tint-top, rgba(0, 25, 18, 0.25)),
+      var(--tint-bottom, rgba(0, 25, 18, 0.75))
+    ),
+    url("/Chaxamira.jpg");
+}
+
+.weather-header {
+  background: var(--header-bg, rgba(0, 35, 26, 0.85));
+}
+
+.bottom-nav {
+  background: var(--nav-bg, rgba(3, 39, 30, 0.92));
+}
+
+.more-sheet {
+  background: var(--sheet-bg, rgba(0, 35, 26, 0.97));
+}
+
+.hourly-forecast {
+  background: var(--hourly-bg, rgba(5, 43, 33, 0.7));
+}
+
+.mountain-back {
+  background: linear-gradient(
+    180deg,
+    var(--mtn-back-a, #145b45),
+    var(--mtn-back-b, #07382c)
+  );
+}
+
+.mountain-front {
+  background: linear-gradient(
+    180deg,
+    var(--mtn-front-a, #073b2c),
+    var(--mtn-front-b, #00251c)
+  );
+}
+
+/* ---------- Themes (Forest is the default, so it has no block) ---------- */
+
+.weather-app[data-theme="ocean"] {
+  --green: #5cc8ff;
+  --glass: rgba(8, 40, 66, 0.65);
+  --header-bg: rgba(0, 28, 48, 0.85);
+  --nav-bg: rgba(2, 32, 54, 0.92);
+  --sheet-bg: rgba(0, 28, 48, 0.97);
+  --hourly-bg: rgba(6, 38, 64, 0.7);
+  --tint-top: rgba(0, 18, 32, 0.25);
+  --tint-bottom: rgba(0, 18, 32, 0.75);
+  --mtn-back-a: #14507a;
+  --mtn-back-b: #07304d;
+  --mtn-front-a: #073553;
+  --mtn-front-b: #001f33;
+}
+
+.weather-app[data-theme="sunset"] {
+  --green: #ffa45c;
+  --glass: rgba(66, 30, 12, 0.65);
+  --header-bg: rgba(48, 20, 6, 0.85);
+  --nav-bg: rgba(54, 24, 8, 0.92);
+  --sheet-bg: rgba(48, 20, 6, 0.97);
+  --hourly-bg: rgba(64, 28, 10, 0.7);
+  --tint-top: rgba(32, 12, 0, 0.25);
+  --tint-bottom: rgba(32, 12, 0, 0.75);
+  --mtn-back-a: #7a3c14;
+  --mtn-back-b: #4d230a;
+  --mtn-front-a: #53280b;
+  --mtn-front-b: #331500;
+}
+
+.weather-app[data-theme="violet"] {
+  --green: #c4a1ff;
+  --glass: rgba(46, 22, 76, 0.65);
+  --header-bg: rgba(32, 14, 56, 0.85);
+  --nav-bg: rgba(36, 16, 62, 0.92);
+  --sheet-bg: rgba(32, 14, 56, 0.97);
+  --hourly-bg: rgba(44, 20, 74, 0.7);
+  --tint-top: rgba(20, 8, 36, 0.25);
+  --tint-bottom: rgba(20, 8, 36, 0.75);
+  --mtn-back-a: #55307a;
+  --mtn-back-b: #33194d;
+  --mtn-front-a: #3a1b58;
+  --mtn-front-b: #220f38;
+}
+
+/* Page color behind the app on wide screens */
+
+body:has(.weather-app[data-theme="ocean"]) {
+  background: #00111f;
+}
+
+body:has(.weather-app[data-theme="sunset"]) {
+  background: #1f0c00;
+}
+
+body:has(.weather-app[data-theme="violet"]) {
+  background: #12071f;
+}
