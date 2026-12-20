@@ -1,6 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import "./FirstPage.css";
 import "./WeatherBackgrounds.css";
+import {
+  Sun,
+  Moon,
+  Cloud,
+  CloudSun,
+  CloudMoon,
+  CloudFog,
+  CloudDrizzle,
+  CloudRain,
+  CloudSnow,
+  CloudLightning,
+} from "lucide-react";
 
 // The places you can pick from.
 const places = [
@@ -109,16 +121,16 @@ function getAPI(place) {
 }
 
 function getWeather(code, isDay = 1) {
-  if (code === 0) return { text: "Clear Sky", icon: isDay ? "☀️" : "🌙" };
-  if (code <= 2) return { text: "Partly Cloudy", icon: "🌤️" };
-  if (code === 3) return { text: "Overcast", icon: "☁️" };
-  if (code <= 48) return { text: "Foggy", icon: "🌫️" };
-  if (code <= 57) return { text: "Drizzle", icon: "🌦️" };
-  if (code <= 67) return { text: "Rainy", icon: "🌧️" };
-  if (code <= 77) return { text: "Snowy", icon: "❄️" };
-  if (code <= 82) return { text: "Rain Showers", icon: "🌦️" };
-  if (code <= 86) return { text: "Snow Showers", icon: "🌨️" };
-  return { text: "Thunderstorm", icon: "⛈️" };
+  if (code === 0) return { text: "Clear Sky", icon: isDay ? <Sun /> : <Moon /> };
+  if (code <= 2) return { text: "Partly Cloudy", icon: isDay ? <CloudSun /> : <CloudMoon /> };
+  if (code === 3) return { text: "Overcast", icon: <Cloud /> };
+  if (code <= 48) return { text: "Foggy", icon: <CloudFog /> };
+  if (code <= 57) return { text: "Drizzle", icon: <CloudDrizzle /> };
+  if (code <= 67) return { text: "Rainy", icon: <CloudRain /> };
+  if (code <= 77) return { text: "Snowy", icon: <CloudSnow /> };
+  if (code <= 82) return { text: "Rain Showers", icon: <CloudRain /> };
+  if (code <= 86) return { text: "Snow Showers", icon: <CloudSnow /> };
+  return { text: "Thunderstorm", icon: <CloudLightning /> };
 }
 
 // Picks the look of the background from the current weather.
