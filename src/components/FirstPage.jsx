@@ -12,6 +12,19 @@ import {
   CloudRain,
   CloudSnow,
   CloudLightning,
+  Settings as SettingsIcon,
+  Droplets,
+  Wind,
+  Gauge,
+  MapPin,
+  Check,
+  X,
+  Thermometer,
+  Sunrise,
+  Sunset,
+  House,
+  Search,
+  LayoutGrid,
 } from "lucide-react";
 
 // The places you can pick from.
@@ -322,7 +335,7 @@ function FirstPage() {
           onClick={() => setActiveSheet("settings")}
           aria-label="Settings"
         >
-          ⚙
+          <SettingsIcon size={25} />
         </button>
       </header>
 
@@ -357,19 +370,19 @@ function FirstPage() {
       {/* Weather details */}
       <section className="weather-details">
         <div className="detail">
-          <span className="detail-icon">💧</span>
+          <span className="detail-icon"><Droplets size={23} /></span>
           <strong>{current.relative_humidity_2m}%</strong>
           <span>Humidity</span>
         </div>
 
         <div className="detail">
-          <span className="detail-icon">〰</span>
+          <span className="detail-icon"><Wind size={23} /></span>
           <strong>{showSpeed(current.wind_speed_10m)}</strong>
           <span>Wind</span>
         </div>
 
         <div className="detail">
-          <span className="detail-icon">◉</span>
+          <span className="detail-icon"><Gauge size={23} /></span>
           <strong>{showPressure(current.surface_pressure)}</strong>
           <span>Pressure</span>
         </div>
@@ -446,7 +459,7 @@ function FirstPage() {
               <h3>Search Places</h3>
 
               <button onClick={() => setActiveSheet(null)}>
-                ✕
+                <X size={18} />
               </button>
             </div>
 
@@ -469,11 +482,11 @@ function FirstPage() {
                     key={place.name}
                     onClick={() => selectPlace(place)}
                   >
-                    <span>📍</span>
+                    <span><MapPin size={18} /></span>
                     <span>{place.name}</span>
 
                     {selectedPlace.name === place.name && (
-                      <span className="selected-mark">✓</span>
+                      <span className="selected-mark"><Check size={18} /></span>
                     )}
                   </button>
                 ))
@@ -490,7 +503,7 @@ function FirstPage() {
               <h3>Settings</h3>
 
               <button onClick={() => setActiveSheet(null)}>
-                ✕
+                <X size={18} />
               </button>
             </div>
 
@@ -514,7 +527,7 @@ function FirstPage() {
                   <span>{theme.name}</span>
 
                   {settings.theme === theme.id && (
-                    <span className="selected-mark">✓</span>
+                    <span className="selected-mark"><Check size={18} /></span>
                   )}
                 </button>
               ))}
@@ -550,13 +563,13 @@ function FirstPage() {
               <h3>Weather Details</h3>
 
               <button onClick={() => setActiveSheet(null)}>
-                ✕
+                <X size={18} />
               </button>
             </div>
 
             <div className="more-details">
               <div className="more-card">
-                <span>🌡️</span>
+                <span><Thermometer size={25} /></span>
                 <p>Feels Like</p>
                 <strong>
                   {showTemp(current.apparent_temperature)}°{settings.temp}
@@ -564,19 +577,19 @@ function FirstPage() {
               </div>
 
               <div className="more-card">
-                <span>☀️</span>
+                <span><Sun size={25} /></span>
                 <p>UV Index</p>
                 <strong>{daily.uv_index_max[0]}</strong>
               </div>
 
               <div className="more-card">
-                <span>🌧️</span>
+                <span><CloudRain size={25} /></span>
                 <p>Precipitation</p>
                 <strong>{showRain(current.precipitation)}</strong>
               </div>
 
               <div className="more-card">
-                <span>🌅</span>
+                <span><Sunrise size={25} /></span>
                 <p>Sunrise</p>
                 <strong>
                   {new Date(daily.sunrise[0]).toLocaleTimeString("en-US", {
@@ -587,7 +600,7 @@ function FirstPage() {
               </div>
 
               <div className="more-card">
-                <span>🌇</span>
+                <span><Sunset size={25} /></span>
                 <p>Sunset</p>
                 <strong>
                   {new Date(daily.sunset[0]).toLocaleTimeString("en-US", {
@@ -598,7 +611,7 @@ function FirstPage() {
               </div>
 
               <div className="more-card">
-                <span>💨</span>
+                <span><Wind size={25} /></span>
                 <p>Wind Speed</p>
                 <strong>{showSpeed(current.wind_speed_10m)}</strong>
               </div>
@@ -613,7 +626,7 @@ function FirstPage() {
           className="nav-item active"
           onClick={() => setActiveSheet(null)}
         >
-          <span>⌂</span>
+          <span><House size={26} /></span>
           <small>Home</small>
         </button>
 
@@ -624,7 +637,7 @@ function FirstPage() {
             setActiveSheet("search");
           }}
         >
-          <span>⌕</span>
+          <span><Search size={26} /></span>
           <small>Search</small>
         </button>
 
@@ -632,7 +645,7 @@ function FirstPage() {
           className={`nav-item ${activeSheet === "more" ? "active" : ""}`}
           onClick={() => setActiveSheet("more")}
         >
-          <span>▥</span>
+          <span><LayoutGrid size={26} /></span>
           <small>More</small>
         </button>
       </nav>
