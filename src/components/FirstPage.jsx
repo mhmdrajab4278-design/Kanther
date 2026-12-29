@@ -22,6 +22,9 @@ const places = [
   { name: "Demakar", latitude: 35.78168, longitude: 43.7765 },
   // Same location as Chaxamira
   { name: "Dibaga", latitude: 35.78168, longitude: 43.7765 },
+  { name: "Baghdad", latitude: 33.31524, longitude: 44.36607 },
+  { name: "Ramadi", latitude: 33.43662, longitude: 43.26828 },
+  { name: "Al-Falluja", latitude: 33.34436, longitude: 43.78128 },
 ];
 
 // Keys used to remember choices between visits
